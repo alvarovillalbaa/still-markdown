@@ -1,5 +1,9 @@
 # Still
 
+<!-- project-family:start -->
+> **Project family:** [Web & Creative Apps](https://github.com/alvarovillalbaa#web-and-creative-apps) · **Area:** Writing
+<!-- project-family:end -->
+
 Last updated: 2026-11-12
 
 A quiet Markdown editor that opens onto a blank page. Write in one continuous
