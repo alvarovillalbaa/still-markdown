@@ -17,7 +17,7 @@ Device editing has desktop and mobile browser evidence. New account signup and
 password recovery remain gated until email delivery is verified. Existing
 confirmed accounts can sign in; account-backed MCP still needs live verification.
 See the [historical release receipt](docs/deployment-verification.json) and
-[confirmed-email policy update](docs/results/2026-10-26-confirmed-email-policy.md).
+[confirmed-email policy update](docs/results/2026/10-26/confirmed-email-policy.md).
 
 ## What you can do
 
@@ -151,3 +151,5 @@ signup, JWT validation, HTTP transport, or browser account sync. Run it only as 
 database administrator in the Still project; it makes no schema changes.
 See the [release receipt](docs/deployment-verification.json) and
 [architecture and boundaries](docs/architecture.md).
+
+[References](REFERENCES.md) · [Sources](SOURCES.md) · [Evidence limits](GAPS.md)
