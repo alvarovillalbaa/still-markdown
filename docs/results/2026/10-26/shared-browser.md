@@ -22,7 +22,7 @@ No existing page content was read or modified, and browser storage was not clear
 | Desktop width | Browser inner width and document width were both 1440 px. |
 | Narrow mobile width | Browser inner width and document width were both 390 px; the account dialog was 358 px wide. |
 
-The checked desktop and mobile states had no horizontal overflow. The browser viewport override was reset at the end. The current account policy is documented in [the confirmed-email receipt](2026-10-26-confirmed-email-policy.md).
+The checked desktop and mobile states had no horizontal overflow. The browser viewport override was reset at the end. The current account policy is documented in [the confirmed-email receipt](confirmed-email-policy.md).
 
 ## Proof boundary
 
