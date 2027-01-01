@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Still · The writing desk</title>
+<style>
+:root { --ink:#28362c; --soft:#536257; --green:#385847; --line:#d7dcd1; --paper:#fffefa; --desk:#f1f1e9 }
+* { box-sizing:border-box }
+body { margin:auto; max-width:1420px; padding:0 clamp(16px,5vw,82px); background:var(--desk); color:var(--ink); font:16px/1.5 system-ui,sans-serif }
+header,nav,footer,.brand,.controls,.tags,.top { display:flex; gap:12px; align-items:center; justify-content:space-between }
+header { padding:24px 0; border-bottom:1px solid #c9cfc5 }
+.brand { font:38px/1 Georgia,serif; letter-spacing:-2px; gap:10px }
+.brand i { display:grid; place-items:center; width:39px; height:39px; border-radius:42% 42% 43% 16%; background:var(--green); color:var(--paper); font-size:32px; padding:0 3px 4px 0 }
+button,textarea { font:inherit; color:inherit }
+button { cursor:pointer; padding:10px 16px; background:transparent; border:1px solid transparent; border-radius:8px; line-height:1.35; font-weight:550; font-size:14px }
+button:hover { background:#e2e7dc }
+button[aria-pressed=true] { background:var(--paper); box-shadow:0 2px 3px #293e2a0a; border-color:var(--line) }
+#save { color:white; background:var(--green) }
+#save:hover { background:#1b382c }
+button:focus-visible,textarea:focus-visible { outline:3px solid #a36926; outline-offset:3px }
+nav { margin:24px 0 16px }
+.tags,.controls { flex-wrap:wrap; gap:6px; justify-content:flex-start }
+main { background:var(--paper); box-shadow:0 10px 28px #2b372604; border-radius:13px; border:1px solid var(--line); display:grid; grid-template-columns:46% 54%; overflow:hidden }
+section { min-width:0 }
+.top { background:#fcfcf6; padding:15px 25px; border-bottom:1px solid var(--line); color:var(--soft); font-size:12px; font-weight:600 }
+.top span:first-child,.eyebrow { font-size:11px; font-weight:700; letter-spacing:1.6px; text-transform:uppercase }
+#draft { border-right:1px solid var(--line); background:#f7f8f2 }
+textarea { display:block; line-height:1.67; width:100%; padding:28px 30px; background:transparent; resize:none; border:none; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:15px; color:#365445; caret-color:var(--green) }
+textarea:focus-visible { outline-offset:-4px; outline:2px solid #6d806c }
+article,textarea { height:clamp(435px,55vh,735px); overflow:auto; overflow-wrap:anywhere; tab-size:2 }
+article { padding:27px clamp(25px,3vw,54px); font:18px/1.58 Georgia,serif }
+h1,h2,h3 { letter-spacing:-.045em; font-weight:400; margin:1em 0 .45em; line-height:1.1; color:#273b2c }
+h1 { font-size:clamp(34px,3.55vw,56px) }
+h2 { font-size:27px }
+article > :first-child { margin-top:0 }
+p,ul,ol { margin:.5em 0 1em }
+blockquote { border-left:3px solid #698363; background:#edf2e8; font-style:italic; padding:12px 18px; margin:1em 0; color:#3e593e }
+blockquote p { margin:0 }
+ul.task-list { padding:0; list-style:none }
+input[type=checkbox] { width:15px; height:15px; margin:0 7px 0 0; accent-color:var(--green) }
+pre,code { background:var(--desk); font-size:.88em; border-radius:4px; padding:3px 5px }
+pre { overflow:auto; padding:14px }
+table { border-collapse:collapse; width:100%; font:15px/1.4 system-ui,sans-serif }
+th,td { text-align:left; padding:9px 14px; border-bottom:1px solid var(--line) }
+th { background:var(--desk) }
+footer { margin:17px 0 24px; color:var(--soft); font-size:13px; flex-wrap:wrap }
+footer span { max-width:80ch }
+#status { font-weight:600 }
+body.focus main { display:block; max-width:850px; margin:auto }
+body.focus #draft { display:none }
+body.focus article { padding:40px 10%; font-size:21px }
+[hidden] { display:none !important }
+@media(max-width:850px) {
+  header { padding:16px 0 }
+  .eyebrow { display:none }
+  .brand { font-size:32px }
+  .brand i { font-size:25px; width:33px; height:33px }
+  nav { flex-wrap:wrap; margin:16px 0 12px }
+  main { display:block }
+  article,textarea { height:auto; min-height:200px }
+  textarea { height:225px; padding:14px 18px; font-size:16px }
+  #draft { border-right:0; border-bottom:1px solid var(--line) }
+  .top { padding:11px 16px }
+  .controls,.tags { gap:3px }
+  button { padding:9px 10px; font-size:13px }
+  article { padding:20px }
+  body.focus article { padding:23px; font-size:18px }
+  footer { margin-top:12px }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><i aria-hidden="true">s</i> still.</div>
+  <span class="eyebrow">Offline writing sample</span>
+  <button id="save">Export Markdown ↓</button>
+</header>
+<nav aria-label="Sample pages">
+  <div class="tags">
+    <button data-id="journal" aria-pressed="true">Field notes</button>
+    <button data-id="review" aria-pressed="false">Release review</button>
+    <button data-id="recipe" aria-pressed="false">Kitchen</button>
+    <button data-id="blank" aria-pressed="false">Blank page</button>
+  </div>
+  <div class="controls">
+    <button id="focus" aria-pressed="false">Read page</button>
+    <button id="reset">Reset sample</button>
+  </div>
+</nav>
+<main>
+<section id="draft">
+  <div class="top"><label for="source"><span>Markdown</span></label><span id="filename"></span></div>
+  <textarea id="source" placeholder="Start with a heading…" spellcheck="false" maxlength="16000"></textarea>
+</section>
+<section>
+  <div class="top"><span>Rendered page</span><span id="count"></span></div>
+  <article aria-label="Preview" tabindex="0" id="view"></article>
+</section>
+</main>
+<footer><span>This sample keeps edits in memory until you close or reload the tab. Export to keep a copy.</span><span id="status" role="status">Edit the source to update the page.</span></footer>
+<noscript>Open in a browser with JavaScript enabled.</noscript>
+<script type="module">
+// BEGIN public/markdown.js
+// Markdown stays a portable string. These functions only translate at the DOM boundary.
+const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+}[character]));
+
+export function sanitizeUrl(value, image = false) {
+  const url = String(value || "").trim();
+  if (!url || /[\u0000-\u0020\u007f\\]/.test(url)) return null;
+  if (/^[^/?]*&[^;]*;/.test(url)) return null;
+  const scheme = url.match(/^([a-z][a-z\d+.-]*):/i)?.[1]?.toLowerCase();
+  if (scheme && !(image ? ["http", "https"] : ["http", "https", "mailto", "tel"]).includes(scheme)) return null;
+  // A colon before any path separator can be a browser-interpreted scheme.
+  if (!scheme && /^[^/?#]*:/.test(url)) return null;
+  return url;
+}
+
+function closingDelimiter(text, delimiter, start) {
+  for (let position = start; position < text.length; position++) {
+    if (text[position] === "\\") { position++; continue; }
+    if (text[position] === "`") {
+      const run = text.slice(position).match(/^`+/)[0];
+      let close = text.indexOf(run, position + run.length);
+      while (close !== -1 && (text[close - 1] === "`" || text[close + run.length] === "`")) close = text.indexOf(run, close + run.length);
+      if (close !== -1) { position = close + run.length - 1; continue; }
+    }
+    if (text.startsWith(delimiter, position) && position > start && !/\s/.test(text[position - 1])) {
+      // A final triple marker can close an italic phrase inside a bold phrase.
+      if ((delimiter === "**" || delimiter === "__") && text[position + 2] === delimiter[0]) {
+        const singles = [...text.slice(start, position).matchAll(delimiter[0] === "*" ? /(?<![\\*])\*(?!\*)/g : /(?<![\\_])_(?!_)/g)].length;
+        if (singles % 2) return position + 1;
+      }
+      return position;
+    }
+  }
+  return -1;
+}
+
+function readLink(text, start, image) {
+  const labelStart = start + (image ? 2 : 1);
+  let depth = 1;
+  let end = labelStart;
+  for (; end < text.length; end++) {
+    if (text[end] === "\\") { end++; continue; }
+    if (text[end] === "[" && ++depth > 24) return null;
+    if (text[end] === "]" && --depth === 0) break;
+  }
+  if (depth !== 0 || text[end + 1] !== "(") return null;
+  let cursor = end + 2;
+  let destination = "";
+  if (text[cursor] === "<") {
+    const close = text.indexOf(">", cursor + 1);
+    if (close === -1) return null;
+    destination = text.slice(cursor + 1, close);
+    cursor = close + 1;
+  } else {
+    let parentheses = 0;
+    for (; cursor < text.length; cursor++) {
+      const character = text[cursor];
+      if (character === "\\" && cursor + 1 < text.length) { destination += text[++cursor]; continue; }
+      if (character === "(") parentheses++;
+      if (character === ")") {
+        if (parentheses === 0) break;
+        parentheses--;
+      }
+      if (/\s/.test(character) && parentheses === 0) break;
+      destination += character;
+    }
+  }
+  while (/\s/.test(text[cursor] || "") && cursor < text.length) cursor++;
+  let title = "";
+  if (text[cursor] === '"' || text[cursor] === "'") {
+    const quote = text[cursor++];
+    while (cursor < text.length && text[cursor] !== quote) {
+      if (text[cursor] === "\\" && cursor + 1 < text.length) cursor++;
+      title += text[cursor++];
+    }
+    if (text[cursor++] !== quote) return null;
+    while (/\s/.test(text[cursor] || "") && cursor < text.length) cursor++;
+  }
+  if (text[cursor] !== ")") return null;
+  return { label: text.slice(labelStart, end), destination, title, end: cursor + 1 };
+}
+
+function inline(text, depth = 0, allowLinks = true) {
+  if (depth > 24) return escapeHtml(text);
+  let html = "";
+  for (let index = 0; index < text.length;) {
+    const character = text[index];
+    if (character === "\\" && /[!"#$%&'()*+,\-./:;<=>?@[\]\\^_`{|}~]/.test(text[index + 1] || "")) {
+      html += escapeHtml(text[index + 1]); index += 2; continue;
+    }
+    if (character === "`") {
+      const delimiter = text.slice(index).match(/^`+/)[0];
+      let close = text.indexOf(delimiter, index + delimiter.length);
+      while (close !== -1 && (text[close - 1] === "`" || text[close + delimiter.length] === "`")) close = text.indexOf(delimiter, close + delimiter.length);
+      if (close !== -1) {
+        let content = text.slice(index + delimiter.length, close).replace(/\n/g, " ");
+        if (content.startsWith(" ") && content.endsWith(" ") && /\S/.test(content)) content = content.slice(1, -1);
+        html += `<code>${escapeHtml(content)}</code>`; index = close + delimiter.length; continue;
+      }
+    }
+    const isImage = character === "!" && text[index + 1] === "[";
+    if (isImage || (character === "[" && allowLinks)) {
+      const link = readLink(text, index, isImage);
+      if (link) {
+        const url = sanitizeUrl(link.destination, isImage);
+        const title = link.title ? ` title="${escapeHtml(link.title)}"` : "";
+        if (isImage) html += url ? `<img src="${escapeHtml(url)}" alt="${escapeHtml(link.label.replace(/\\([\[\]\\])/g, "$1"))}"${title} loading="lazy">` : escapeHtml(link.label);
+        else html += url ? `<a href="${escapeHtml(url)}"${title} rel="noopener noreferrer">${inline(link.label, depth + 1, false)}</a>` : inline(link.label, depth + 1, false);
+        index = link.end; continue;
+      }
+    }
+    if (character === "<" && allowLinks) {
+      const autolink = text.slice(index).match(/^<((?:https?:\/\/|mailto:)[^<>\s]+)>/i);
+      if (autolink && sanitizeUrl(autolink[1])) {
+        html += `<a href="${escapeHtml(autolink[1])}" rel="noopener noreferrer">${escapeHtml(autolink[1].replace(/^mailto:/i, ""))}</a>`;
+        index += autolink[0].length; continue;
+      }
+    }
+    let matched = false;
+    for (const [delimiter, tag] of [["***", "strong"], ["___", "strong"], ["**", "strong"], ["__", "strong"], ["~~", "s"], ["*", "em"], ["_", "em"]]) {
+      if (!text.startsWith(delimiter, index) || /\s/.test(text[index + delimiter.length] || " ")) continue;
+      if (delimiter.includes("_") && /[\p{L}\p{N}]/u.test(text[index - 1] || "")) continue;
+      const close = closingDelimiter(text, delimiter, index + delimiter.length);
+      if (close === -1) continue;
+      const content = inline(text.slice(index + delimiter.length, close), depth + 1, allowLinks);
+      html += delimiter.length === 3 ? `<strong><em>${content}</em></strong>` : `<${tag}>${content}</${tag}>`;
+      index = close + delimiter.length; matched = true; break;
+    }
+    if (matched) continue;
+    html += character === "\n" ? "<br>" : escapeHtml(character);
+    index++;
+  }
+  return html;
+}
+
+function listMarker(line) {
+  const match = line.match(/^( *)([-+*]|\d+[.)])\s+(.*)$/);
+  return match ? { indent: match[1].length, marker: match[2], ordered: /^\d/.test(match[2]), content: match[3], contentIndent: match[1].length + match[2].length + 1 } : null;
+}
+
+function tableCells(line) {
+  let text = line.trim();
+  if (text.startsWith("|")) text = text.slice(1);
+  if (text.endsWith("|") && !text.endsWith("\\|")) text = text.slice(0, -1);
+  const cells = [];
+  let cell = "";
+  let codeDelimiter = "";
+  for (let index = 0; index < text.length; index++) {
+    if (text[index] === "\\" && index + 1 < text.length) { cell += text[index] + text[++index]; continue; }
+    if (text[index] === "`") {
+      const run = text.slice(index).match(/^`+/)[0];
+      if (!codeDelimiter) codeDelimiter = run;
+      else if (codeDelimiter === run) codeDelimiter = "";
+      cell += run; index += run.length - 1; continue;
+    }
+    if (text[index] === "|" && !codeDelimiter) { cells.push(cell.trim()); cell = ""; }
+    else cell += text[index];
+  }
+  cells.push(cell.trim());
+  return cells;
+}
+
+const isRule = (line) => /^ {0,3}(?:(?:\*\s*){3,}|(?:-\s*){3,}|(?:_\s*){3,})$/.test(line);
+const isFence = (line) => line.match(/^ {0,3}(`{3,}|~{3,})([^`]*)$/);
+const isTableDelimiter = (line) => line?.includes("-") && tableCells(line).every((cell) => /^:?-{3,}:?$/.test(cell));
+function startsBlock(lines, index) {
+  const line = lines[index];
+  return !line.trim() || /^ {0,3}#{1,6}(?:\s|$)/.test(line) || /^ {0,3}>/.test(line) || isRule(line) || isFence(line) || listMarker(line) || (line.includes("|") && isTableDelimiter(lines[index + 1]));
+}
+
+function blocks(lines, depth = 0) {
+  if (depth > 24) return `<p>${escapeHtml(lines.join("\n"))}</p>`;
+  const output = [];
+  for (let index = 0; index < lines.length;) {
+    const line = lines[index];
+    if (!line.trim()) { index++; continue; }
+    const fence = isFence(line);
+    if (fence) {
+      const content = [];
+      const marker = fence[1][0];
+      const minimum = fence[1].length;
+      index++;
+      while (index < lines.length && !new RegExp(`^ {0,3}${marker === "`" ? "`" : "~"}{${minimum},}\\s*$`).test(lines[index])) content.push(lines[index++]);
+      if (index < lines.length) index++;
+      const language = fence[2].trim().split(/\s/)[0].replace(/[^\w+-]/g, "").slice(0, 48);
+      output.push(`<pre><code${language ? ` data-language="${language}"` : ""}>${escapeHtml(content.join("\n"))}</code></pre>`);
+      continue;
+    }
+    const heading = line.match(/^ {0,3}(#{1,6})(?:\s+(.*)|$)$/);
+    if (heading) { output.push(`<h${heading[1].length}>${inline((heading[2] || "").replace(/\s+#+\s*$/, ""))}</h${heading[1].length}>`); index++; continue; }
+    if (isRule(line)) { output.push("<hr>"); index++; continue; }
+    if (/^ {0,3}>/.test(line)) {
+      const quote = [];
+      while (index < lines.length) {
+        if (/^ {0,3}>/.test(lines[index])) quote.push(lines[index++].replace(/^ {0,3}> ?/, ""));
+        else if (!lines[index].trim() && /^ {0,3}>/.test(lines[index + 1] || "")) { quote.push(""); index++; }
+        else break;
+      }
+      output.push(`<blockquote>${blocks(quote, depth + 1)}</blockquote>`); continue;
+    }
+    const marker = listMarker(line);
+    if (marker) {
+      const items = [];
+      let hasTasks = false;
+      while (index < lines.length) {
+        const itemMarker = listMarker(lines[index]);
+        if (!itemMarker || itemMarker.indent !== marker.indent || itemMarker.ordered !== marker.ordered) break;
+        const task = itemMarker.content.match(/^\[([ xX])\](?:\s+|$)/);
+        hasTasks ||= Boolean(task);
+        const itemLines = [task ? itemMarker.content.slice(task[0].length) : itemMarker.content];
+        index++;
+        let separated = false;
+        while (index < lines.length) {
+          const nextMarker = listMarker(lines[index]);
+          if (nextMarker && nextMarker.indent <= marker.indent) break;
+          if (!lines[index].trim()) {
+            let next = index + 1;
+            while (next < lines.length && !lines[next].trim()) next++;
+            const nextIndent = (lines[next] || "").match(/^ */)[0].length;
+            if (next >= lines.length || nextIndent <= marker.indent) break;
+            itemLines.push(""); index++; separated = true; continue;
+          }
+          const indent = lines[index].match(/^ */)[0].length;
+          if (indent <= marker.indent && (separated || startsBlock(lines, index))) break;
+          itemLines.push(lines[index++].slice(Math.min(indent, itemMarker.contentIndent)));
+        }
+        let item = blocks(itemLines, depth + 1);
+        item = item.replace(/^<p>([\s\S]*?)<\/p>/, "$1");
+        items.push(`<li${task ? ' data-task="true"' : ""}>${task ? `<input type="checkbox" contenteditable="false" aria-label="Complete task"${task[1].toLowerCase() === "x" ? " checked" : ""}> ` : ""}${item}</li>`);
+        while (index < lines.length && !lines[index].trim()) index++;
+      }
+      const tag = marker.ordered ? "ol" : "ul";
+      const start = marker.ordered && parseInt(marker.marker, 10) !== 1 ? ` start="${parseInt(marker.marker, 10)}"` : "";
+      output.push(`<${tag}${start}${hasTasks ? ' class="task-list"' : ""}>${items.join("")}</${tag}>`); continue;
+    }
+    if (line.includes("|") && isTableDelimiter(lines[index + 1])) {
+      const headers = tableCells(line);
+      const delimiters = tableCells(lines[index + 1]);
+      if (headers.length === delimiters.length) {
+        const alignments = delimiters.map((cell) => cell.startsWith(":") && cell.endsWith(":") ? "center" : cell.endsWith(":") ? "right" : cell.startsWith(":") ? "left" : "");
+        const row = (cells, tag) => `<tr>${headers.map((_, column) => `<${tag}${alignments[column] ? ` style="text-align:${alignments[column]}"` : ""}>${inline(cells[column] || "")}</${tag}>`).join("")}</tr>`;
+        const rows = [];
+        index += 2;
+        while (index < lines.length && lines[index].trim() && lines[index].includes("|")) rows.push(row(tableCells(lines[index++]), "td"));
+        output.push(`<table><thead>${row(headers, "th")}</thead><tbody>${rows.join("")}</tbody></table>`); continue;
+      }
+    }
+    if (index + 1 < lines.length && /^ {0,3}(?:=+|-+)\s*$/.test(lines[index + 1]) && line.trim()) {
+      const tag = lines[index + 1].trim()[0] === "=" ? "h1" : "h2";
+      output.push(`<${tag}>${inline(line.trim())}</${tag}>`); index += 2; continue;
+    }
+    const paragraph = [line]; index++;
+    while (index < lines.length && !startsBlock(lines, index)) paragraph.push(lines[index++]);
+    output.push(`<p>${inline(paragraph.join("\n"))}</p>`);
+  }
+  return output.join("");
+}
+
+export function renderMarkdown(markdown) {
+  return blocks(String(markdown ?? "").replace(/\r\n?/g, "\n").split("\n"));
+}
+// END public/markdown.js
+
+const samples = {
+  journal: `# A morning at sea
+
+The first ferry left **Cartagena** at dawn.
+We watched the breakwater disappear into the mist.
+
+> A whole city waking up behind us.
+
+## Before we cast off
+
+- [x] Pack the binoculars
+- [ ] Mark the lighthouse on the chart`,
+  review: `# Release review
+
+**Decision** — keep the new importer in preview.
+
+| Task | Owner | Status |
+| --- | --- | --- |
+| Check a UTF-8 file | Ada | Passed |
+| Verify export | Luis | Open |
+
+## Next steps
+
+- [x] Save the original
+- [ ] Compare the downloaded copy`,
+  recipe: `# Sunday focaccia
+
+A slow rise and a **very hot oven**.
+
+## Method
+
+1. Mix the dough and leave it covered.
+2. Fold gently, then let it rise again.
+3. Dimple with olive oil and scatter rosemary.
+
+> Save a piece for the walk home.`,
+  blank: ""
+};
+const drafts = { ...samples };
+const get = id => document.getElementById(id);
+const input = get("source");
+const view = get("view");
+const status = get("status");
+let selected = "journal";
+
+function paint() {
+  drafts[selected] = input.value;
+  const page = document.createElement("template");
+  page.innerHTML = renderMarkdown(input.value);
+  for (const link of page.content.querySelectorAll("a")) link.removeAttribute("href");
+  for (const image of page.content.querySelectorAll("img")) image.replaceWith("[Image: " + image.alt + "]");
+  for (const box of page.content.querySelectorAll("input")) box.disabled = true;
+  view.replaceChildren(page.content);
+  const words = view.innerText.trim().match(/\S+/g)?.length || 0;
+  get("count").textContent = words + (words === 1 ? " word" : " words");
+  get("filename").textContent = selected + ".md";
+}
+function openSample(id) {
+  selected = id;
+  document.querySelectorAll("[data-id]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.id === id)));
+  input.value = drafts[id];
+  paint();
+  input.scrollTop = view.scrollTop = 0;
+  status.textContent = document.body.classList.contains("focus") ? "Reading view" : "Edit the source to update the page.";
+}
+for (const b of document.querySelectorAll("[data-id]")) b.onclick = () => openSample(b.dataset.id);
+input.oninput = () => {
+  paint();
+  status.textContent = "Changes in this tab only";
+};
+get("reset").onclick = () => {
+  if (drafts[selected] !== samples[selected] && !confirm("Discard edits to this sample?")) return;
+  drafts[selected] = samples[selected];
+  openSample(selected);
+};
+get("focus").onclick = () => {
+  const reading = document.body.classList.toggle("focus");
+  get("focus").textContent = reading ? "Edit source" : "Read page";
+  get("focus").setAttribute("aria-pressed", String(reading));
+  status.textContent = reading ? "Reading view" : "Edit the source to update the page.";
+};
+get("save").onclick = () => {
+  const url = URL.createObjectURL(new Blob([input.value], {type:"text/markdown;charset=utf-8"}));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = selected + ".md";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+  status.textContent = "Requested " + a.download + " download";
+};
+openSample(selected);
+</script>
+</body>
+</html>
