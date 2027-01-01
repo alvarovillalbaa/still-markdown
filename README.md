@@ -4,15 +4,31 @@
 > **Project family:** [Web & Creative Apps](https://github.com/alvarovillalbaa#web-and-creative-apps) · **Area:** Writing
 <!-- project-family:end -->
 
-Last updated: 2026-11-12
+**Write on a quiet page. Keep the Markdown.**
 
-A quiet Markdown editor that opens onto a blank page. Write in one continuous
-document, select text to format it, or switch to Markdown source. There is no
-block data model and no external Markdown parser, editor framework, SDK, or
-runtime dependency. HTML, CSS, JavaScript, native Selection/Range, and Node APIs
-implement the app.
+[Open Still](https://still-markdown.vercel.app/) · [Watch the 30-second walkthrough](docs/launch/demo.mp4) · [Five ways to write](docs/launch/use-cases.md) · [Contribute](CONTRIBUTING.md)
 
-Live editor: [still-markdown.vercel.app](https://still-markdown.vercel.app).
+[![Still offline demo showing the same travel journal as Markdown source and a typeset page](docs/launch/preview.png)](docs/launch/demo.mp4)
+
+### Start writing
+
+Open [the editor](https://still-markdown.vercel.app/) and write as a guest. No login or API key is needed. Select a phrase to format it or use **Markdown source** to edit the text directly. Choose **Page options → Export Markdown** to take the file with you.
+
+| Try the portable demo | Run the full editor |
+| --- | --- |
+| Download [this HTML file](docs/launch/index.html) with **Download raw file**, then open it in a browser. | From a checkout on Node.js 22+, run `npm run dev` and open [localhost](http://127.0.0.1:3210). |
+| Edit three sample pages, compare source with the rendered page, and export a copy. Works offline. Changes last only in this tab. | Write in rich text, reopen device drafts, search pages and import existing notes. There are no packages to install. |
+
+The film shows the offline sample. Its side-by-side layout makes the source and result easy to compare. The full editor switches between them. Both use Still’s [first-party renderer](public/markdown.js).
+
+### Where your words live
+
+Guest drafts in the full editor stay in this browser profile. Export a copy before clearing site data. Still uses native HTML, CSS, JavaScript, Selection/Range and Node APIs. Markdown remains the document source throughout.
+
+[MIT license](LICENSE) · [Architecture](docs/architecture.md) · [MCP guide](docs/mcp.md)
+
+### Current release boundaries
+
 Device editing has desktop and mobile browser evidence. New account signup and
 password recovery remain gated until email delivery is verified. Existing
 confirmed accounts can sign in; account-backed MCP still needs live verification.
@@ -26,8 +42,8 @@ See the [historical release receipt](docs/deployment-verification.json) and
 - Import UTF-8 `.md`, `.markdown`, or `.txt` files by choosing files or dropping them
   onto the page. Export pages as Markdown. Imports are limited to 50 files per
   batch and 1 MiB per page; titles are limited to 240 characters.
-- Keep guest pages on the device, then sign up for private cloud pages. Copy
-  guest pages into an account explicitly; the device originals remain available.
+- Keep guest pages on the device. Existing account holders can explicitly copy
+  guest pages to their accounts. Device originals remain available.
 - Give external AI apps scoped access through MCP. See [connection instructions](docs/mcp.md).
 
 Imported Markdown retains its exact source until the first edit in the rich
@@ -71,8 +87,7 @@ then set the public environment variables. Vercel serves `public/` and the two
 HTTP functions using [vercel.json](vercel.json); install and build commands are
 empty.
 
-The owner-approved policy is confirmed email, superseding the earlier deferred
-immediate-signup policy. Keep email confirmation enabled; do not enable
+The current policy requires confirmed email. Keep email confirmation enabled; do not enable
 autoconfirm. The signup form checks the live confirmation policy and requires
 `EMAIL_DELIVERY_VERIFIED=true`, set only after custom SMTP, allowed redirects and
 real confirmation delivery are verified. A successful signup remains signed out
